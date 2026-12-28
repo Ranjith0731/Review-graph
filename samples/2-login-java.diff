@@ -1,0 +1,15 @@
+diff --git a/src/main/java/app/LoginService.java b/src/main/java/app/LoginService.java
+--- a/src/main/java/app/LoginService.java
++++ b/src/main/java/app/LoginService.java
+@@ -10,2 +10,11 @@ public class LoginService {
+     private final Connection connection;
+ 
++    public boolean login(String name, String role) throws SQLException {
++        String sql = "SELECT id FROM users WHERE name = '" + name + "'";
++        ResultSet rows = connection.createStatement().executeQuery(sql);
++        if (role == "admin") {
++            audit(name);
++        }
++        return rows.next();
++    }
++
