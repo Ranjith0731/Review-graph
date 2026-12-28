@@ -1,0 +1,42 @@
+"""Hand-labelled snippets. `expect` lists (rule, line); an empty list means the code is fine."""
+
+CASES = [
+    # Problems the reviewers should find
+    ("a.py", 'API_KEY = "sk-demo-123456789"', [("hardcoded-secret", 1)]),
+    ("application.java", 'String password = "hunter2hunter2";', [("hardcoded-secret", 1)]),
+    ("a.py", 'db.execute("SELECT id FROM t WHERE n = \'" + name + "\'")', [("sql-injection", 1)]),
+    ("a.ts", "await db.query(`DELETE FROM t WHERE id = ${id}`)", [("sql-injection", 1)]),
+    ("a.py", "db.execute('SELECT id FROM t WHERE id = %s' % user_id)", [("sql-injection", 1)]),
+    ("a.py", 'subprocess.run("ls " + path, shell=True)', [("command-injection", 1)]),
+    ("a.js", "const total = eval(input)", [("dynamic-eval", 1)]),
+    ("a.tsx", "<div dangerouslySetInnerHTML={{ __html: bio }} />", [("xss", 1)]),
+    ("a.py", "requests.get(url, verify=False, timeout=5)", [("tls-disabled", 1)]),
+    ("A.java", 'MessageDigest.getInstance("MD5");', [("weak-hash", 1)]),
+    ("A.java", "try { save(); } catch (IOException e) {}", [("swallowed-error", 1)]),
+    ("a.py", "try:\n    save()\nexcept:\n    log()", [("swallowed-error", 3)]),
+    ("a.py", "data = requests.get(url).json()", [("missing-timeout", 1)]),
+    ("a.py", "def add(item, items=[]):", [("mutable-default", 1)]),
+    ("A.java", 'if (status == "PAID") {', [("string-identity", 1)]),
+    ("A.java", "for (Long id : ids) {\n    users.add(repo.findById(id));\n}", [("n-plus-one", 2)]),
+    ("a.ts", "for (const id of ids) {\n  const r = await fetch(url + id);\n}", [("n-plus-one", 2)]),
+    ("a.js", 'const cfg = fs.readFileSync("c.json")', [("blocking-io", 1)]),
+    # Harder problems, kept in even where the rules miss them
+    ("a.py", "query = 'SELECT id FROM t WHERE n = ' + name\ndb.execute(query)", [("sql-injection", 1)]),
+    ("a.py", 'sql = "SELECT id FROM t WHERE n = {}".format(name)', [("sql-injection", 1)]),
+    ("a.py", "with open(p) as f:\n    total = sum(rows) / len(rows)", [("division-by-zero", 2)]),
+    ("a.ts", "const user = users.find(u => u.id === id);\nreturn user.name;", [("null-access", 2)]),
+    ("A.java", "balance = balance - amount; // called from many threads", [("race-condition", 1)]),
+    # Code that is fine, including look-alikes
+    ("a.py", 'API_KEY = os.environ["API_KEY"]', []),
+    ("a.py", "# password = 'example-only-value'", []),
+    ("tests/test_a.py", 'password = "fixture-password"', []),
+    ("a.py", 'db.execute("SELECT id FROM t WHERE id = ?", (user_id,))', []),
+    ("a.py", 'subprocess.run(["ls", path], check=True)', []),
+    ("a.py", "model.eval()", []),
+    ("a.py", "requests.get(url, timeout=5)", []),
+    ("A.java", 'if ("PAID".equals(status)) {', []),
+    ("a.ts", "const names = users.map(u => u.name);", []),
+    ("a.py", 'raise ValueError("Select a plan from " + options)', []),
+    ("a.tsx", 'label = "Password"; placeholder = "Enter password"', []),
+    ("A.java", "catch (IOException e) { throw new UncheckedIOException(e); }", []),
+]

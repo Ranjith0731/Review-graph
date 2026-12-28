@@ -1,0 +1,17 @@
+diff --git a/web/src/Price.tsx b/web/src/Price.tsx
+--- /dev/null
++++ b/web/src/Price.tsx
+@@ -0,0 +1,5 @@
++const format = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
++
++export function Price({ amount }: { amount: number }) {
++  return <span>{format.format(amount)}</span>;
++}
+diff --git a/web/src/Price.test.tsx b/web/src/Price.test.tsx
+--- /dev/null
++++ b/web/src/Price.test.tsx
+@@ -0,0 +1,4 @@
++test("formats rupees", () => {
++  render(<Price amount={1500} />);
++  expect(screen.getByText(/1,500/)).toBeVisible();
++});

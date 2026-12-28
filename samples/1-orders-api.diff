@@ -1,0 +1,27 @@
+diff --git a/orders/service.py b/orders/service.py
+--- a/orders/service.py
++++ b/orders/service.py
+@@ -1,4 +1,23 @@
+ import requests
++
++PAYMENT_API_KEY = "pk_demo_51Hxq8notreal"
++
++
++def orders_for(user_ids, db):
++    orders = []
++    for user_id in user_ids:
++        rows = db.execute(f"SELECT * FROM orders WHERE user_id = {user_id}")
++        orders.extend(rows)
++    return orders
++
++
++def charge(order, tags=[]):
++    # never call eval() on the gateway response
++    response = requests.post("https://pay.example.com/charge", json=order)
++    try:
++        return response.json()
++    except:
++        return None
+ 
+ def health():
+     return "ok"
